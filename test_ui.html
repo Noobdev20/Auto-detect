@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test - Chain Confusion Resolver</title>
+</head>
+<body>
+    <h1>Quick Test</h1>
+    <p>Open the browser console and check for errors.</p>
+    <p>Make sure api_server.py is running on port 5000.</p>
+    <script>
+        // Test API connection
+        fetch('http://127.0.0.1:5000/health')
+            .then(r => r.json())
+            .then(data => console.log('✅ API is running:', data))
+            .catch(err => console.error('❌ API connection failed:', err));
+    </script>
+</body>
+</html>

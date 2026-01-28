@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chain Confusion Resolver</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --bg: #fafafa;
+            --card-bg: #ffffff;
+            --text: #1a1a1a;
+            --text-secondary: #666666;
+            --border: #e5e5e5;
+            --accent: #2563eb;
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 0;
+            margin: 0;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 48px 24px;
+        }
+        
+        .input-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 32px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 16px;
+            font-family: inherit;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--card-bg);
+            color: var(--text);
+            transition: border-color 0.2s;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        
+        input[type="text"]::placeholder {
+            color: #999;
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px 24px;
+            font-size: 16px;
+            font-weight: 500;
+            font-family: inherit;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+        
+        button:hover:not(:disabled) {
+            opacity: 0.9;
+        }
+        
+        button:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .results {
+            display: none;
+            animation: fadeIn 0.4s ease-in;
+        }
+        
+        .results.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .result-section {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 24px;
+        }
+        
+        .headline {
+            font-size: 28px;
+            font-weight: 700;
+            line-height: 1.3;
+            margin-bottom: 16px;
+            color: var(--text);
+        }
+        
+        .one-line-summary {
+            font-size: 18px;
+            line-height: 1.5;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            padding-bottom: 32px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--accent);
+            margin-bottom: 16px;
+        }
+        
+        .what-changed {
+            list-style: none;
+            margin-bottom: 32px;
+        }
+        
+        .what-changed li {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+        }
+        
+        .what-changed li:last-child {
+            border-bottom: none;
+        }
+        
+        .what-changed li::before {
+            content: "•";
+            color: var(--accent);
+            font-weight: bold;
+            display: inline-block;
+            width: 20px;
+        }
+        
+        .why-happened {
+            font-size: 16px;
+            line-height: 1.7;
+            color: var(--text);
+            margin-bottom: 32px;
+        }
+        
+        .worry-section {
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 32px;
+        }
+        
+        .worry-section.low {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+        }
+        
+        .worry-section.medium {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+        }
+        
+        .worry-section.high {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+        }
+        
+        .worry-title {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+        
+        .worry-explanation {
+            font-size: 15px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+        
+        .next-steps {
+            list-style: none;
+        }
+        
+        .next-steps li {
+            padding: 10px 0;
+            color: var(--text);
+        }
+        
+        .next-steps li::before {
+            content: "→";
+            color: var(--accent);
+            margin-right: 12px;
+        }
+        
+        .error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 16px;
+            color: #991b1b;
+            margin-bottom: 24px;
+            display: none;
+        }
+        
+        .error.active {
+            display: block;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 24px;
+            color: var(--text-secondary);
+            display: none;
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-left: 12px;
+        }
+        
+        .status-badge.success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-badge.failed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        @media (max-width: 640px) {
+            .container {
+                padding: 24px 16px;
+            }
+            
+            .input-card,
+            .result-section {
+                padding: 24px;
+            }
+            
+            .headline {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="input-card">
+            <div class="input-group">
+                <label for="txHash">Transaction Hash</label>
+                <input 
+                    type="text" 
+                    id="txHash" 
+                    placeholder="0x1234abcd..." 
+                    autocomplete="off"
+                >
+            </div>
+            <button id="analyzeBtn" onclick="analyzeTransaction()">Analyze Transaction</button>
+        </div>
+        
+        <div class="error" id="error"></div>
+        
+        <div class="loading" id="loading">Analyzing transaction...</div>
+        
+        <div class="results" id="results">
+            <div class="result-section">
+                <div class="headline" id="headline"></div>
+                <div class="one-line-summary" id="oneLineSummary"></div>
+                
+                <div class="section-title">What Changed</div>
+                <ul class="what-changed" id="whatChanged"></ul>
+                
+                <div class="section-title">Why This Happened</div>
+                <div class="why-happened" id="whyHappened"></div>
+                
+                <div class="section-title">Should You Worry?</div>
+                <div class="worry-section" id="worrySection">
+                    <div class="worry-title" id="worryTitle"></div>
+                    <div class="worry-explanation" id="worryExplanation"></div>
+                </div>
+                
+                <div class="section-title" id="nextStepsTitle" style="display: none;">Next Steps</div>
+                <ul class="next-steps" id="nextSteps"></ul>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Get API URL from environment variable or use default
+        const API_URL = (() => {
+            // Check for data attribute on script tag (set by build process)
+            const configScript = document.querySelector('script[data-api-url]');
+            if (configScript) {
+                return configScript.getAttribute('data-api-url');
+            }
+            // Check for window.env (set by build script)
+            if (typeof window !== 'undefined' && window.env && window.env.API_URL) {
+                return window.env.API_URL;
+            }
+            // Check for environment variable (for build tools)
+            if (typeof process !== 'undefined' && process.env && process.env.VITE_API_URL) {
+                return process.env.VITE_API_URL;
+            }
+            // Default: Update this to your production API URL before deploying
+            // For local development, this will use localhost
+            // For production, replace with your actual API URL
+            return 'http://127.0.0.1:5000'; // Change to your production API URL
+        })();
+        
+        console.log('API URL:', API_URL);
+        
+        async function analyzeTransaction() {
+            const txHash = document.getElementById('txHash').value.trim();
+            const loading = document.getElementById('loading');
+            const results = document.getElementById('results');
+            const error = document.getElementById('error');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            
+            // Reset UI
+            results.classList.remove('active');
+            error.classList.remove('active');
+            loading.classList.add('active');
+            analyzeBtn.disabled = true;
+            analyzeBtn.textContent = 'Analyzing...';
+            
+            // Validate input
+            if (!txHash) {
+                showError('Please enter a transaction hash');
+                loading.classList.remove('active');
+                analyzeBtn.disabled = false;
+                analyzeBtn.textContent = 'Analyze Transaction';
+                return;
+            }
+            
+            if (!txHash.startsWith('0x') || txHash.length !== 66) {
+                showError('Invalid transaction hash. Must start with 0x and be 66 characters long.');
+                loading.classList.remove('active');
+                analyzeBtn.disabled = false;
+                analyzeBtn.textContent = 'Analyze Transaction';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/analyze`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ tx_hash: txHash })
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.error || `HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.success && data.data) {
+                    showResults(data.data);
+                } else {
+                    showError(data.error || 'Failed to analyze transaction');
+                }
+            } catch (err) {
+                console.error('Error:', err);
+                let errorMessage = 'Failed to connect to the API server. ';
+                if (err.message.includes('Failed to fetch') || err.message.includes('NetworkError')) {
+                    errorMessage += 'Please check your connection and ensure the API server is running.';
+                } else {
+                    errorMessage += err.message;
+                }
+                showError(errorMessage);
+            } finally {
+                loading.classList.remove('active');
+                analyzeBtn.disabled = false;
+                analyzeBtn.textContent = 'Analyze Transaction';
+            }
+        }
+        
+        function showResults(data) {
+            const results = document.getElementById('results');
+            const headline = document.getElementById('headline');
+            const oneLineSummary = document.getElementById('oneLineSummary');
+            const whatChanged = document.getElementById('whatChanged');
+            const whyHappened = document.getElementById('whyHappened');
+            const worrySection = document.getElementById('worrySection');
+            const worryTitle = document.getElementById('worryTitle');
+            const worryExplanation = document.getElementById('worryExplanation');
+            const nextSteps = document.getElementById('nextSteps');
+            const nextStepsTitle = document.getElementById('nextStepsTitle');
+            
+            // Headline with status badge
+            const statusClass = data.status === 'success' ? 'success' : 'failed';
+            const statusText = data.status === 'success' ? 'Success' : 'Failed';
+            headline.innerHTML = `${data.headline} <span class="status-badge ${statusClass}">${statusText}</span>`;
+            
+            // One-line summary
+            oneLineSummary.textContent = data.one_line_summary;
+            
+            // What changed
+            whatChanged.innerHTML = '';
+            data.what_changed.forEach(change => {
+                const li = document.createElement('li');
+                li.textContent = change;
+                whatChanged.appendChild(li);
+            });
+            
+            // Why this happened
+            whyHappened.textContent = data.why_this_happened;
+            
+            // Should you worry
+            worrySection.className = `worry-section ${data.should_you_worry.risk_level}`;
+            worryTitle.textContent = `Risk Level: ${data.should_you_worry.risk_level.toUpperCase()}`;
+            worryExplanation.textContent = data.should_you_worry.explanation;
+            
+            // Next steps
+            if (data.next_steps && data.next_steps.length > 0) {
+                nextStepsTitle.style.display = 'block';
+                nextSteps.innerHTML = '';
+                data.next_steps.forEach(step => {
+                    const li = document.createElement('li');
+                    li.textContent = step;
+                    nextSteps.appendChild(li);
+                });
+            } else {
+                nextStepsTitle.style.display = 'none';
+            }
+            
+            results.classList.add('active');
+            results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        
+        function showError(message) {
+            const error = document.getElementById('error');
+            error.textContent = `Error: ${message}`;
+            error.classList.add('active');
+        }
+        
+        // Allow Enter key to submit
+        document.getElementById('txHash').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !document.getElementById('analyzeBtn').disabled) {
+                analyzeTransaction();
+            }
+        });
+        
+        // Auto-focus input on load
+        window.addEventListener('load', function() {
+            document.getElementById('txHash').focus();
+        });
+    </script>
+</body>
+</html>

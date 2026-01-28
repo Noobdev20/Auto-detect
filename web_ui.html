@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chain Confusion Resolver</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #e8741b 0%, #e18514 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #e8741b 0%, #e8741b 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .result {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .result.active {
+            display: block;
+        }
+        
+        .result h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        
+        .result-content {
+            white-space: pre-wrap;
+            line-height: 1.6;
+            color: #444;
+            font-size: 14px;
+        }
+        
+        .one-line-summary {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #2196F3;
+        }
+        
+        .one-line-summary strong {
+            color: #1976D2;
+        }
+        
+        .error {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            background: #ffebee;
+            border-radius: 8px;
+            border-left: 4px solid #f44336;
+            color: #c62828;
+        }
+        
+        .error.active {
+            display: block;
+        }
+        
+        .actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .actions button {
+            flex: 1;
+            background: #4CAF50;
+            font-size: 14px;
+            padding: 10px;
+        }
+        
+        .actions button.secondary {
+            background: #757575;
+        }
+        
+        .copy-success {
+            display: none;
+            color: #4CAF50;
+            font-size: 14px;
+            margin-top: 10px;
+            font-weight: 500;
+            text-align: center;
+            padding: 8px;
+            background: #e8f5e9;
+            border-radius: 6px;
+        }
+        
+        .copy-success.active {
+            display: block;
+        }
+        
+        #apiStatus {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            color: #856404;
+        }
+        
+        #apiStatus.connected {
+            background: #d4edda;
+            border: 1px solid #28a745;
+            color: #155724;
+        }
+        
+        #apiStatus.error {
+            background: #f8d7da;
+            border: 1px solid #dc3545;
+            color: #721c24;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .status-success {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .status-failed {
+            background: #ffebee;
+            color: #c62828;
+        }
+        
+        input[type="text"]:invalid {
+            border-color: #f44336;
+        }
+        
+        .input-hint {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔗 Chain Confusion Resolver</h1>
+        <p class="subtitle">Understand blockchain transactions in plain English</p>
+        <div id="apiStatus" style="padding: 10px; margin-bottom: 15px; border-radius: 8px; font-size: 12px; display: none;">
+            <span id="statusText"></span>
+            <button onclick="checkApiStatus()" style="margin-left: 10px; padding: 4px 8px; font-size: 11px; background: #eaa166; color: white; border: none; border-radius: 4px; cursor: pointer;">Check Connection</button>
+        </div>
+        
+        <div class="input-group">
+            <label for="txHash">Transaction Hash</label>
+            <input 
+                type="text" 
+                id="txHash" 
+                placeholder="0x1234abcd..." 
+                autocomplete="off"
+                pattern="^0x[a-fA-F0-9]{64}$"
+            >
+            <div class="input-hint">Enter a valid transaction hash (0x followed by 64 hex characters)</div>
+        </div>
+        
+        <button id="analyzeBtn" onclick="analyzeTransaction()">
+            <span id="btnText">🔍 Analyze Transaction</span>
+        </button>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Analyzing transaction...</p>
+        </div>
+        
+        <div class="error" id="error"></div>
+        
+        <div class="result" id="result">
+            <h2>Transaction Explanation</h2>
+            <div class="result-content" id="resultContent"></div>
+            <div class="one-line-summary" id="oneLineSummary"></div>
+            <div class="actions">
+                <button class="secondary" onclick="copySummary()">Copy Summary</button>
+                <button class="secondary" onclick="exportToFile('txt')">Export as TXT</button>
+                <button class="secondary" onclick="exportToFile('md')">Export as MD</button>
+            </div>
+            <div class="copy-success" id="copySuccess">✓ Copied to clipboard!</div>
+        </div>
+    </div>
+    
+    <script>
+        // Auto-detect API URL based on current host
+        // If running on port 5501, API should be on 5000
+        // You can also manually set this if needed
+        const getApiUrl = () => {
+            // Check if API_URL is set in localStorage (for manual override)
+            const stored = localStorage.getItem('api_url');
+            if (stored) return stored;
+            
+            // Default API URL
+            return 'http://127.0.0.1:5000';
+        };
+        
+        const API_URL = getApiUrl();
+        
+        // Display current API URL in console for debugging
+        console.log('🔗 API URL:', API_URL);
+        
+        async function analyzeTransaction() {
+            const txHash = document.getElementById('txHash').value.trim();
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('result');
+            const error = document.getElementById('error');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            const copySuccess = document.getElementById('copySuccess');
+            
+            // Reset UI
+            result.classList.remove('active');
+            error.classList.remove('active');
+            copySuccess.classList.remove('active');
+            loading.classList.add('active');
+            analyzeBtn.disabled = true;
+            
+            // Validate input
+            if (!txHash) {
+                showError('Please enter a transaction hash');
+                loading.classList.remove('active');
+                analyzeBtn.disabled = false;
+                return;
+            }
+            
+            // Basic hash validation
+            if (!txHash.startsWith('0x') || txHash.length !== 66) {
+                showError('Invalid transaction hash format. Must start with 0x and be 66 characters long.');
+                loading.classList.remove('active');
+                analyzeBtn.disabled = false;
+                return;
+            }
+            
+            try {
+                // Try POST first, fallback to GET if needed
+                let response;
+                try {
+                    response = await fetch(`${API_URL}/analyze`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ tx_hash: txHash })
+                    });
+                } catch (postError) {
+                    // Fallback to GET if POST fails
+                    console.log('POST failed, trying GET:', postError);
+                    response = await fetch(`${API_URL}/analyze?tx_hash=${encodeURIComponent(txHash)}`, {
+                        method: 'GET'
+                    });
+                }
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showResult(data.data);
+                } else {
+                    showError(data.error || 'Failed to analyze transaction');
+                }
+            } catch (err) {
+                console.error('Error:', err);
+                let errorMessage = 'Failed to connect to the API server. ';
+                if (err.message.includes('Failed to fetch') || err.message.includes('NetworkError')) {
+                    errorMessage += `Make sure the API server is running on ${API_URL}. `;
+                    errorMessage += 'Start it with: python api_server.py';
+                } else {
+                    errorMessage += err.message;
+                }
+                showError(errorMessage);
+                // Update API status
+                checkApiStatus();
+            } finally {
+                loading.classList.remove('active');
+                analyzeBtn.disabled = false;
+            }
+        }
+        
+        function showResult(data) {
+            const result = document.getElementById('result');
+            const resultContent = document.getElementById('resultContent');
+            const oneLineSummary = document.getElementById('oneLineSummary');
+            
+            // Format the explanation with better styling
+            let explanation = data.explanation;
+            
+            // Add status badge to the explanation
+            const statusClass = data.status === 'success' ? 'status-success' : 'status-failed';
+            const statusText = data.status === 'success' ? '✓ Success' : '✗ Failed';
+            
+            resultContent.innerHTML = `<span class="status-badge ${statusClass}">${statusText}</span><br><br>${explanation.replace(/\n/g, '<br>')}`;
+            oneLineSummary.innerHTML = `<strong>📝 One-Line Summary:</strong><br>${data.one_line_summary}`;
+            
+            result.classList.add('active');
+            
+            // Scroll to result
+            result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        
+        function showError(message) {
+            const error = document.getElementById('error');
+            error.textContent = `❌ ${message}`;
+            error.classList.add('active');
+        }
+        
+        async function copySummary() {
+            const oneLineSummary = document.getElementById('oneLineSummary');
+            // Get text content without HTML tags
+            const summaryText = oneLineSummary.textContent.replace(/One-Line Summary:\s*/i, '').trim();
+            
+            try {
+                await navigator.clipboard.writeText(summaryText);
+                const copySuccess = document.getElementById('copySuccess');
+                copySuccess.classList.add('active');
+                setTimeout(() => {
+                    copySuccess.classList.remove('active');
+                }, 3000);
+            } catch (err) {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = summaryText;
+                textArea.style.position = 'fixed';
+                textArea.style.opacity = '0';
+                document.body.appendChild(textArea);
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    const copySuccess = document.getElementById('copySuccess');
+                    copySuccess.classList.add('active');
+                    setTimeout(() => {
+                        copySuccess.classList.remove('active');
+                    }, 3000);
+                    document.body.removeChild(textArea);
+                } catch (fallbackErr) {
+                    document.body.removeChild(textArea);
+                    alert('Failed to copy to clipboard. Please copy manually.');
+                }
+            }
+        }
+        
+        function exportToFile(format) {
+            const resultContent = document.getElementById('resultContent').textContent;
+            const oneLineSummary = document.getElementById('oneLineSummary').textContent;
+            const fullText = resultContent + '\n\n' + oneLineSummary;
+            
+            const blob = new Blob([fullText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `transaction_summary.${format}`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+        
+        // Allow Enter key to submit
+        document.getElementById('txHash').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !document.getElementById('analyzeBtn').disabled) {
+                analyzeTransaction();
+            }
+        });
+        
+        // Update button text during loading
+        const originalBtnText = document.getElementById('btnText').textContent;
+        const loadingObserver = new MutationObserver(function(mutations) {
+            const btn = document.getElementById('analyzeBtn');
+            const btnText = document.getElementById('btnText');
+            if (btn.disabled) {
+                btnText.textContent = '⏳ Analyzing...';
+            } else {
+                btnText.textContent = originalBtnText;
+            }
+        });
+        
+        loadingObserver.observe(document.getElementById('analyzeBtn'), {
+            attributes: true,
+            attributeFilter: ['disabled']
+        });
+        
+        // Check API status on load
+        async function checkApiStatus() {
+            const statusDiv = document.getElementById('apiStatus');
+            const statusText = document.getElementById('statusText');
+            
+            statusDiv.style.display = 'block';
+            statusDiv.className = '';
+            statusText.textContent = 'Checking API connection...';
+            
+            try {
+                // Create a timeout promise
+                const timeoutPromise = new Promise((_, reject) => 
+                    setTimeout(() => reject(new Error('Timeout')), 3000)
+                );
+                
+                // Race between fetch and timeout
+                const response = await Promise.race([
+                    fetch(`${API_URL}/health`, { method: 'GET' }),
+                    timeoutPromise
+                ]);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    statusDiv.className = 'connected';
+                    statusText.textContent = `✅ API Connected (${API_URL})`;
+                } else {
+                    throw new Error('API not responding');
+                }
+            } catch (err) {
+                statusDiv.className = 'error';
+                statusText.innerHTML = `❌ API Not Connected (${API_URL})<br><small>Start the API server: <code>python api_server.py</code> or <code>python start_server.py</code></small>`;
+            }
+        }
+        
+        // Auto-focus input on load
+        window.addEventListener('load', function() {
+            document.getElementById('txHash').focus();
+            // Check API status after a short delay
+            setTimeout(checkApiStatus, 500);
+        });
+    </script>
+</body>
+</html>
