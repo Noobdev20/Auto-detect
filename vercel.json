@@ -3,11 +3,8 @@
   "buildCommand": "node build.js",
   "outputDirectory": ".",
   "rewrites": [
-    {
-      "src": "/(.*)",
-      "dest": "/index.html"
-    }
-  ],
+    { "source": "/api/(.*)", "destination": "/api/$1" }
+  ],  
   "headers": [
     {
       "source": "/(.*)",
